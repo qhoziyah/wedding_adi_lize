@@ -17,6 +17,8 @@ interface RSVPData {
 }
 
 const DEFAULT_GUEST = 'Tamu Undangan';
+/** Jumlah ucapan yang dimuat setiap kali (tanpa batas total; tombol "Lihat ucapan lainnya") */
+const PAGE_SIZE = 20;
 
 /* ------------------------------------------------------------------ */
 /*  Stage 7 - RSVP & ucapan*/
@@ -27,17 +29,33 @@ export function Rsvp({ guest }: { guest: string }) {
     const [status, setStatus] = useState<'idle' | 'loading' | 'success'>('idle');
     const [form, setForm] = useState({ name: personal ? guest : '', attendance: 'hadir', message: '' });
     const [book, setBook] = useState<RSVPData[]>([]);
+    const [total, setTotal] = useState(0);
+    const [loadingMore, setLoadingMore] = useState(false);
 
-    const load = useCallback(async () => {
+    /** Ambil ucapan per halaman (PAGE_SIZE). `from = 0` = muat ulang dari yang terbaru. */
+    const load = useCallback(async (from = 0) => {
         if (!supabase) return;
-        const { data, error } = await supabase
+        const { data, error, count } = await supabase
             .from('rsvps')
-            .select('*')
+            .select('*', { count: 'exact' })
             .eq('couple', WEDDING_ID)
             .order('created_at', { ascending: false })
-            .limit(50);
-        if (!error && data) setBook(data as RSVPData[]);
+            .range(from, from + PAGE_SIZE - 1);
+        if (error || !data) return;
+        setBook((prev) => {
+            const rows = data as RSVPData[];
+            if (from === 0) return rows;
+            const seen = new Set(prev.map((r) => r.id));
+            return [...prev, ...rows.filter((r) => !seen.has(r.id))];
+        });
+        if (count !== null) setTotal(count);
     }, []);
+
+    const loadMore = async () => {
+        setLoadingMore(true);
+        await load(book.length);
+        setLoadingMore(false);
+    };
 
     useEffect(() => {
         try {
@@ -63,6 +81,7 @@ export function Rsvp({ guest }: { guest: string }) {
             load();
         } else {
             setBook((b) => [{ id: String(Date.now()), created_at: new Date().toISOString(), ...row }, ...b]);
+            setTotal((t) => t + 1);
         }
         try {
             localStorage.setItem(storageKey, '1');
@@ -147,7 +166,7 @@ export function Rsvp({ guest }: { guest: string }) {
                                 <h3 className="title-serif flex items-center gap-2 text-2xl text-ivory">
                                     <MessageSquare size={18} className="text-gold" /> Pesan & Doa
                                 </h3>
-                                <span className="rounded-full border border-gold/30 px-3 py-1 text-[0.6rem] uppercase tracking-[0.2em] text-gold">{book.length}</span>
+                                <span className="rounded-full border border-gold/30 px-3 py-1 text-[0.6rem] uppercase tracking-[0.2em] text-gold">{Math.max(total, book.length)}</span>
                             </div>
                             <div className="custom-scrollbar max-h-[26rem] space-y-3 overflow-y-auto pr-2">
                                 {book.length === 0 ? (
@@ -174,6 +193,18 @@ export function Rsvp({ guest }: { guest: string }) {
                                             <p className="text-sm italic leading-relaxed text-ivory/85">&ldquo;{m.message}&rdquo;</p>
                                         </div>
                                     ))
+                                )}
+                                {book.length < total && (
+                                    <div className="pt-2 text-center">
+                                        <button type="button" onClick={loadMore} disabled={loadingMore} className="btn-ghost">
+                                            {loadingMore ? (
+                                                <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-gold/30 border-t-gold" />
+                                            ) : (
+                                                <MessageSquare size={13} />
+                                            )}
+                                            Lihat ucapan lainnya ({total - book.length})
+                                        </button>
+                                    </div>
                                 )}
                             </div>
                         </div>
