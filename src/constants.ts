@@ -82,6 +82,13 @@ export const GIFT_ADDRESS = '';
 // --- 7. HASHTAG ---
 export const HASHTAG = '#AdiLizeWedding';
 
+/**
+ * Label pasangan di database (kolom `couple` pada tabel `rsvps`).
+ * Ucapan hanya disimpan & ditampilkan untuk label ini, sehingga undangan lain
+ * yang memakai database yang sama tidak tercampur. WAJIB unik per undangan.
+ */
+export const WEDDING_ID = 'adi-lize';
+
 // --- 8. JUDUL TAB BROWSER & SEO ---
 export const SITE_TITLE = `Undangan Pernikahan ${GROOM.nickname} & ${BRIDE.nickname}`;
 export const SITE_DESCRIPTION = `The Wedding of ${GROOM.nickname} & ${BRIDE.nickname} - Undangan Digital`;

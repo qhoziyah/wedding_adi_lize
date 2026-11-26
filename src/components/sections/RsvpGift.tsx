@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Check, Clock, Copy, Gift, MessageSquare, Send, User, Users } from 'lucide-react';
-import { GIFT_ACCOUNTS, GIFT_ADDRESS } from '@/constants';
+import { GIFT_ACCOUNTS, GIFT_ADDRESS, WEDDING_ID } from '@/constants';
 import { STAGE } from '@/lib/store';
 import { supabase } from '@/lib/supabase';
 import { Reveal, SectionTitle, Stage } from '@/components/ui/primitives';
@@ -23,14 +23,19 @@ const DEFAULT_GUEST = 'Tamu Undangan';
 /* ------------------------------------------------------------------ */
 export function Rsvp({ guest }: { guest: string }) {
     const personal = guest && guest !== DEFAULT_GUEST;
-    const storageKey = `wedding3d_rsvp_${guest.replace(/\s+/g, '_')}`;
+    const storageKey = `rsvp_${WEDDING_ID}_${guest.replace(/\s+/g, '_')}`;
     const [status, setStatus] = useState<'idle' | 'loading' | 'success'>('idle');
     const [form, setForm] = useState({ name: personal ? guest : '', attendance: 'hadir', message: '' });
     const [book, setBook] = useState<RSVPData[]>([]);
 
     const load = useCallback(async () => {
         if (!supabase) return;
-        const { data, error } = await supabase.from('rsvps').select('*').order('created_at', { ascending: false }).limit(30);
+        const { data, error } = await supabase
+            .from('rsvps')
+            .select('*')
+            .eq('couple', WEDDING_ID)
+            .order('created_at', { ascending: false })
+            .limit(50);
         if (!error && data) setBook(data as RSVPData[]);
     }, []);
 
@@ -46,7 +51,7 @@ export function Rsvp({ guest }: { guest: string }) {
     const submit = async (e: React.FormEvent) => {
         e.preventDefault();
         setStatus('loading');
-        const row = { name: form.name.trim() || guest || DEFAULT_GUEST, attendance: form.attendance, message: form.message };
+        const row = { name: form.name.trim() || guest || DEFAULT_GUEST, attendance: form.attendance, message: form.message, couple: WEDDING_ID };
         if (supabase) {
             const { error } = await supabase.from('rsvps').insert([row]);
             if (error) {
