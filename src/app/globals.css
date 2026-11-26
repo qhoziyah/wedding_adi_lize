@@ -1,0 +1,284 @@
+@import "tailwindcss";
+
+/*
+ * Tema Adi & Lize: "Minang marun-emas barok".
+ * Beludru marun, bingkai sulur krem bertepi emas, teks krem, ornamen kaluak paku.
+ * Nama token lama (gold, ivory, rose) dipertahankan: gold = aksen rose-coklat,
+ * ivory = teks utama.
+ */
+:root {
+  --bg: #5a1820;
+  --bg-2: #6e2029;
+  --gold: #e2bf85;
+  --gold-deep: #b8894a;
+  --gold-hi: #f3dcab;
+  --ivory: #f8ecd8;
+  --rose: #e8b9b4;
+  --muted: rgba(248, 236, 216, 0.84);
+  --line: rgba(226, 191, 133, 0.38);
+  --paper: rgba(74, 17, 25, 0.86);
+  --kaluak: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%23e2bf85' stroke-width='1.3' stroke-linecap='round'%3E%3Cpath d='M3 45 C3 22 15 5 36 4 C45 4 46 15 38 17 C32 18 30 11 35 10'/%3E%3Cpath d='M3 45 C3 33 9 24 20 22 C27 21 29 29 24 31 C20 32 19 27 22 26'/%3E%3Cpath d='M3 45 C14 45 22 41 26 36' opacity='.6'/%3E%3Ccircle cx='3' cy='45' r='2' fill='%23e2bf85'/%3E%3C/svg%3E");
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-gold: var(--gold);
+  --color-gold-deep: var(--gold-deep);
+  --color-ivory: var(--ivory);
+  --color-rose: var(--rose);
+  --color-muted: var(--muted);
+  --font-serif: var(--font-serif), "Times New Roman", serif;
+  --font-script: var(--font-script), cursive;
+  --font-sans: var(--font-sans), system-ui, sans-serif;
+}
+
+html {
+  background: var(--bg);
+  scroll-behavior: auto;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ivory);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection { background: rgba(226, 191, 133, 0.35); color: #fff; }
+
+h1, h2, h3, h4 { font-family: var(--font-serif), serif; }
+
+/* ---------- Tipografi tinta rose-emas ---------- */
+.text-gold-gradient {
+  background: linear-gradient(100deg, #c9a066 0%, #f3dcab 28%, #fff4dc 50%, #e8c58c 72%, #b8894a 100%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: goldShine 8s ease-in-out infinite;
+}
+@keyframes goldShine { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+
+.eyebrow {
+  font-family: var(--font-sans), sans-serif;
+  font-size: 0.68rem;
+  letter-spacing: 0.5em;
+  text-transform: uppercase;
+  color: var(--gold);
+  padding-left: 0.5em;
+  text-shadow: 0 1px 12px rgba(30, 4, 8, 0.7);
+}
+
+.title-serif {
+  text-shadow: 0 2px 18px rgba(30, 4, 8, 0.6);
+  font-family: var(--font-serif), serif;
+  font-weight: 500;
+  font-style: italic;
+  letter-spacing: 0.01em;
+}
+
+/* ---------- Kartu kertas berukir ---------- */
+.glass {
+  position: relative; /* elemen melayang memakai !fixed agar tidak tertimpa */
+  background:
+    radial-gradient(120% 80% at 50% 0%, rgba(140, 44, 56, 0.55), rgba(140, 44, 56, 0) 70%),
+    var(--paper);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  border: 1px solid var(--line);
+  box-shadow:
+    0 24px 60px -24px rgba(20, 3, 6, 0.8),
+    inset 0 0 0 5px rgba(74, 17, 25, 0.6),
+    inset 0 0 0 6px rgba(226, 191, 133, 0.3);
+  border-radius: 1.5rem;
+}
+/* ukiran kaluak paku (pakis melingkar) di dua sudut */
+.glass::before,
+.glass::after {
+  content: "";
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  background: var(--kaluak) center / contain no-repeat;
+  opacity: 0.85;
+  pointer-events: none;
+}
+.glass::before { left: 9px; bottom: 9px; }
+.glass::after { right: 9px; top: 9px; transform: rotate(180deg); }
+.no-ukir::before, .no-ukir::after { display: none; }
+
+/* pita pucuak rabuang */
+.rabuang {
+  height: 10px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='10'%3E%3Cpath d='M0 10 L6 1 L12 10' fill='none' stroke='%23e2bf85' stroke-width='1'/%3E%3Cpath d='M3 10 L6 5.5 L9 10' fill='%23c19358' fill-opacity='.45'/%3E%3C/svg%3E") repeat-x center / 12px 10px;
+  opacity: 0.7;
+}
+
+/* ---------- Tombol ---------- */
+.btn-gold {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 0.95rem 2.2rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: #4a1119;
+  background: linear-gradient(120deg, #b8894a, #ecd2a0 40%, #fff4dc 50%, #e8c58c 62%, #b8894a);
+  background-size: 220% 100%;
+  box-shadow: 0 10px 30px -10px rgba(226, 191, 133, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  transition: transform 0.4s cubic-bezier(.2,.8,.2,1), box-shadow 0.4s, background-position 0.8s;
+  overflow: hidden;
+  cursor: pointer;
+}
+.btn-gold:hover { background-position: 100% 0; transform: translateY(-2px); }
+.btn-gold:active { transform: scale(0.97); }
+.btn-gold:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.7rem 1.4rem;
+  border-radius: 999px;
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--gold);
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.04);
+  transition: all 0.35s;
+  cursor: pointer;
+}
+.btn-ghost:hover { background: rgba(226, 191, 133, 0.14); border-color: var(--gold); color: var(--gold-hi); }
+
+/* ---------- Input ---------- */
+.field {
+  width: 100%;
+  padding: 0.95rem 1.2rem;
+  border-radius: 1rem;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(226, 191, 133, 0.3);
+  color: var(--ivory);
+  font-size: 0.95rem;
+  outline: none;
+  transition: border-color 0.3s, background 0.3s, box-shadow 0.3s;
+}
+.field::placeholder { color: rgba(248, 236, 216, 0.38); }
+.field:focus { border-color: var(--gold); background: rgba(255,255,255,.08); box-shadow: 0 0 0 4px rgba(226, 191, 133, 0.12); }
+select.field option { background: #5a1820; color: var(--ivory); }
+
+/* ---------- Pemisah ornamen ---------- */
+.ornament {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+  color: var(--gold);
+}
+.ornament::before,
+.ornament::after {
+  content: "";
+  height: 1px;
+  width: 72px;
+  background: linear-gradient(90deg, transparent, var(--gold));
+}
+.ornament::after { transform: scaleX(-1); }
+
+.custom-scrollbar::-webkit-scrollbar { width: 4px; }
+.custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+.custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(226, 191, 133, 0.4); border-radius: 999px; }
+
+@keyframes scrollCue {
+  0% { transform: translateY(-6px); opacity: 0; }
+  40% { opacity: 1; }
+  100% { transform: translateY(12px); opacity: 0; }
+}
+.scroll-cue { animation: scrollCue 2.2s ease-in-out infinite; }
+
+@keyframes softPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(226, 191, 133, 0.45); }
+  50% { box-shadow: 0 0 0 14px rgba(226, 191, 133, 0); }
+}
+.pulse-ring { animation: softPulse 2.6s ease-out infinite; }
+
+/* ---------- Animasi lanskap ---------- */
+.sway { transform-box: fill-box; transform-origin: 50% 100%; animation: sway 8s ease-in-out infinite alternate; }
+@keyframes sway { from { transform: rotate(-1.6deg) skewX(-1deg); } to { transform: rotate(1.6deg) skewX(1deg); } }
+
+.drift { animation: drift 46s ease-in-out infinite alternate; }
+@keyframes drift { from { transform: translateX(-34px); } to { transform: translateX(34px); } }
+
+.flow { animation: flow 1.6s linear infinite; }
+@keyframes flow { to { stroke-dashoffset: -48; } }
+
+.ripple { animation: ripple 3.6s ease-in-out infinite; }
+@keyframes ripple { 0%, 100% { opacity: 0; transform: translateX(-6px); } 50% { opacity: 1; transform: translateX(6px); } }
+
+.mist { transform-box: fill-box; transform-origin: center; animation: mist 9s ease-in-out infinite alternate; }
+@keyframes mist { from { opacity: 0.55; transform: scaleX(0.92); } to { opacity: 1; transform: scaleX(1.08); } }
+
+.glow { transform-box: fill-box; transform-origin: center; animation: glow 10s ease-in-out infinite alternate; }
+@keyframes glow { from { opacity: 0.7; transform: scale(0.94); } to { opacity: 1; transform: scale(1.06); } }
+
+.bird { animation: bird 26s linear infinite; }
+@keyframes bird { from { transform: translate(-40px, 0); } 50% { transform: translate(200px, -24px); } to { transform: translate(460px, 6px); } }
+.wing { transform-box: fill-box; transform-origin: center; animation: wing 0.7s ease-in-out infinite alternate; }
+@keyframes wing { from { transform: scaleY(1); } to { transform: scaleY(-0.4); } }
+
+.petal {
+  position: absolute;
+  top: -20px;
+  width: 9px;
+  height: 6px;
+  border-radius: 80% 0 80% 0;
+  opacity: 0.8;
+  animation-name: petal;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+@keyframes petal {
+  0% { transform: translate(0, -20px) rotate(0deg); }
+  25% { transform: translate(26px, 25vh) rotate(120deg); }
+  50% { transform: translate(-14px, 50vh) rotate(220deg); }
+  75% { transform: translate(30px, 75vh) rotate(320deg); }
+  100% { transform: translate(0, 108vh) rotate(420deg); }
+}
+
+.bloom { transform-box: fill-box; transform-origin: center; animation: bloom 6s ease-in-out infinite alternate; }
+@keyframes bloom { from { transform: rotate(-4deg) scale(0.97); } to { transform: rotate(4deg) scale(1.03); } }
+.flap { transform-box: fill-box; transform-origin: center; animation: flap 0.45s ease-in-out infinite alternate; }
+@keyframes flap { from { transform: scaleX(1); } to { transform: scaleX(0.25); } }
+.flutter-path { animation: flutter 9s ease-in-out infinite; }
+@keyframes flutter { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(-18px, -14px); } 50% { transform: translate(-6px, -30px); } 75% { transform: translate(10px, -10px); } }
+
+.clock-hand { transform-box: view-box; transform-origin: 40px 62px; animation: clockSpin linear infinite; }
+@keyframes clockSpin { to { transform: rotate(360deg); } }
+
+.breathe { transform-box: view-box; transform-origin: 60px 160px; animation: breathe 4.5s ease-in-out infinite; }
+@keyframes breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.012, 1.018); } }
+.blink { transform-box: fill-box; transform-origin: center; animation: blink 5s infinite; }
+@keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
+.twinkle { animation: twinkle 2.4s ease-in-out infinite alternate; }
+@keyframes twinkle { from { opacity: 0.2; } to { opacity: 1; } }
+.sway-soft { animation: swaySoft 3s ease-in-out infinite alternate; }
+@keyframes swaySoft { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+
+.shine { animation: shine 4.8s ease-in-out infinite; }
+@keyframes shine { 0%, 35% { transform: rotate(18deg) translateX(0); } 75%, 100% { transform: rotate(18deg) translateX(190px); } }
+
+.breathe-img { transform-origin: 50% 100%; animation: breatheImg 4.5s ease-in-out infinite; }
+@keyframes breatheImg { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-3px) scale(1.01); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .text-gold-gradient, .scroll-cue, .pulse-ring, .sway, .drift, .flow, .ripple, .mist, .glow, .bird, .wing, .petal, .bloom, .flap, .flutter-path, .breathe, .breathe-img, .shine, .blink, .twinkle, .sway-soft { animation: none; }
+}
