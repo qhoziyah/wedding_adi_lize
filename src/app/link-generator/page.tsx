@@ -46,7 +46,16 @@ Kami yang mengundang
         const cleaned = waNumber.replace(/\D/g, '');
         const number = cleaned.startsWith('0') ? '62' + cleaned.slice(1) : cleaned;
         const url = number ? `https://wa.me/${number}?text=${encodeURIComponent(waMessage)}` : `https://wa.me/?text=${encodeURIComponent(waMessage)}`;
-        window.open(url, '_blank');
+
+        // Kosongkan form agar siap untuk tamu berikutnya
+        setGuestName('');
+        setWaNumber('');
+
+        // Di HP, tab baru akan tertinggal kosong (about:blank) setelah pindah ke aplikasi WhatsApp.
+        // Jadi buka di tab yang sama; saat kembali dari WhatsApp, halaman ini tampil lagi.
+        const isMobile = window.matchMedia('(pointer: coarse)').matches || /Android|iPhone|iPad/i.test(navigator.userAgent);
+        if (isMobile) window.location.href = url;
+        else window.open(url, '_blank', 'noopener');
     };
 
     return (
