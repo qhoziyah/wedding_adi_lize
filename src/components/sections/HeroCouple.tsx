@@ -122,7 +122,7 @@ function ArchPhoto({ kind }: { kind: 'groom' | 'bride' }) {
                     <div className="relative aspect-[3/4] overflow-hidden rounded-t-full bg-[radial-gradient(circle_at_50%_38%,#7e2834_0%,#561620_60%,#3c0f15_100%)]">
                         <motion.img
                             variants={photoVariants}
-                            src={kind === 'groom' ? '/images/pria.png' : '/images/wanita.png'}
+                            src={kind === 'groom' ? '/images/pria.webp' : '/images/wanita.webp'}
                             alt={kind === 'groom' ? 'Ilustrasi mempelai pria' : 'Ilustrasi mempelai wanita'}
                             className="breathe-img h-full w-full object-contain object-bottom px-1 pt-5 drop-shadow-[0_10px_18px_rgba(20,3,6,0.55)]"
                         />
